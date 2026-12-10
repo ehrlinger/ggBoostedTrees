@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggBoostedTrees</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,10 @@
       <small>Source: <a href="https://github.com/ehrlinger/ggBoostedTrees/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.10.4" id="ggboostedtrees-0104">ggBoostedTrees 0.10.4<a class="anchor" aria-label="anchor" href="#ggboostedtrees-0104"></a></h2>
+<ul><li>The boostmtree pin in <code>Remotes</code> and the README’s install line move from <code>v2.0.13-ccf</code> to <code>v2.0.15-ccf</code>. 2.0.14 adds out-of-bag curves on the time grid under <code>predict(use.cv.flag = TRUE)</code>; 2.0.15 documents that <code>na.action = "na.impute"</code> imputes again at every <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, so predictions for a subject with a missing covariate change between calls, and recommends imputing once with <code><a href="https://www.randomforestsrc.org//reference/impute.rfsrc.html" class="external-link">randomForestSRC::impute()</a></code>. The <code>boostmtree (&gt;= 2.0.1)</code> floor is unchanged, and the test fixtures, built under 2.0.13, are not regenerated.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.3" id="ggboostedtrees-0103">ggBoostedTrees 0.10.3<a class="anchor" aria-label="anchor" href="#ggboostedtrees-0103"></a></h2>
 <ul><li>
