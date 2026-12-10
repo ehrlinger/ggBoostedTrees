@@ -1,5 +1,16 @@
 Package: ggBoostedTrees
-Version: 0.10.3
+Version: 0.10.4
+
+# ggBoostedTrees 0.10.4
+
+* The boostmtree pin in `Remotes` and the README's install line move from
+  `v2.0.13-ccf` to `v2.0.15-ccf`. 2.0.14 adds out-of-bag curves on the time
+  grid under `predict(use.cv.flag = TRUE)`; 2.0.15 documents that
+  `na.action = "na.impute"` imputes again at every `predict()`, so predictions
+  for a subject with a missing covariate change between calls, and recommends
+  imputing once with `randomForestSRC::impute()`. The `boostmtree (>= 2.0.1)`
+  floor is unchanged, and the test fixtures, built under 2.0.13, are not
+  regenerated.
 
 # ggBoostedTrees 0.10.3
 

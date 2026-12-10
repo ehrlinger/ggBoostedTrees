@@ -1,7 +1,7 @@
 Package: ggBoostedTrees
 Type: Package
 Title: Visually Exploring Boosted Tree Models
-Version: 0.10.3
+Version: 0.10.4
 Date: 2026-11-25
 Authors@R: person("John", "Ehrlinger",
   role = c("aut", "cre"),
@@ -33,7 +33,7 @@ Suggests:
     testthat,
     vdiffr
 Remotes:
-    boostmtree=ehrlinger/boostmtree_src/boostmtree@v2.0.13-ccf
+    boostmtree=ehrlinger/boostmtree_src/boostmtree@v2.0.15-ccf
 VignetteBuilder: quarto
 SystemRequirements: Quarto command line tool
     (<https://github.com/quarto-dev/quarto-cli>)
