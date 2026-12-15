@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggBoostedTrees</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,13 @@
       <small>Source: <a href="https://github.com/ehrlinger/ggBoostedTrees/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.10.5" id="ggboostedtrees-0105">ggBoostedTrees 0.10.5<a class="anchor" aria-label="anchor" href="#ggboostedtrees-0105"></a></h2>
+<ul><li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a pooled <code>gg_boost_vimp_pool</code> stays readable with many covariates. A new <code>top_n</code> argument (default 15; <code>NULL</code> draws every one) caps the rows drawn. Every covariate that cleared its shadow band in some run is always drawn, even past <code>top_n</code>; the remaining rows go to the largest median margin in any panel. The caption says how many of how many are shown. This changes the default figure for a pool of more than 15 covariates: pass <code>top_n = NULL</code> for the old every-covariate figure.</li>
+<li>A row that cleared its band in no run is now left unlabelled instead of reading <code>0/N</code>. A tie in the ordering goes to the covariate that cleared in more runs, not to the alphabet.</li>
+<li>Before, 40 covariates over three ordinal thresholds drew 120 rows in the templates’ 6.5 x 7 in figure, and the names and <code>k/N</code> labels printed over each other. The x axis stays shared across panels, so a component whose covariates all sit at the noise band is not stretched to look like more.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.4" id="ggboostedtrees-0104">ggBoostedTrees 0.10.4<a class="anchor" aria-label="anchor" href="#ggboostedtrees-0104"></a></h2>
 <ul><li>The boostmtree pin in <code>Remotes</code> and the README’s install line move from <code>v2.0.13-ccf</code> to <code>v2.0.15-ccf</code>. 2.0.14 adds out-of-bag curves on the time grid under <code>predict(use.cv.flag = TRUE)</code>; 2.0.15 documents that <code>na.action = "na.impute"</code> imputes again at every <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, so predictions for a subject with a missing covariate change between calls, and recommends imputing once with <code><a href="https://www.randomforestsrc.org//reference/impute.rfsrc.html" class="external-link">randomForestSRC::impute()</a></code>. The <code>boostmtree (&gt;= 2.0.1)</code> floor is unchanged, and the test fixtures, built under 2.0.13, are not regenerated.</li>
