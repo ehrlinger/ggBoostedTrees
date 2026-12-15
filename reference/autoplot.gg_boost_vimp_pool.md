@@ -8,7 +8,7 @@ which it cleared the band.
 
 ``` r
 # S3 method for class 'gg_boost_vimp_pool'
-autoplot(object, ...)
+autoplot(object, ..., top_n = 15L)
 
 # S3 method for class 'gg_boost_vimp_pool'
 plot(x, ...)
@@ -28,6 +28,14 @@ plot(x, ...)
   [`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)
   for the run points.
 
+- top_n:
+
+  The number of covariates to draw, or `NULL` for every one. Default 15.
+  Every covariate that cleared its band in some run is drawn; the rest
+  of the `top_n` rows go to those with the largest median margin in any
+  panel. More than `top_n` rows are drawn when more covariates than that
+  cleared.
+
 - x:
 
   A
@@ -44,7 +52,8 @@ The layout follows
 [`plot.gg_boost_vimp`](https://ehrlinger.github.io/ggBoostedTrees/reference/autoplot.gg_boost_vimp.md):
 one panel for the main effect and one for the interaction with time,
 sharing a variable axis, with covariates running top to bottom by the
-largest median they reach in either panel.
+largest median they reach in any panel, ties broken by the most runs
+that cleared the band.
 
 Each run has its own band, so the runs are not drawn on the importance
 scale against one shaded band. Instead the x axis is the margin over the
@@ -53,7 +62,17 @@ is then the line every run was judged against, and a run right of it
 cleared its band. The box spans the 25th to 75th percentile of the
 margin across runs, the whiskers the 15th to 85th, and each run is a
 small point. The label at the right of each row, such as `18/50`, counts
-the runs that cleared the band.
+the runs that cleared the band; a row that cleared in no run is left
+unlabelled.
+
+With many covariates the rows crowd each other, and more so with a panel
+row per response component. `top_n` caps the rows drawn, filling them in
+that same ordering, but never hides a covariate that cleared its band in
+any run of any panel: those are always drawn, even past `top_n`, because
+a borderline covariate has a wide spread and a low median and would
+otherwise rank below steady noise. The caption says how many of how many
+are shown. The x axis stays shared across panels, so a component whose
+covariates all sit at the noise band is not stretched to look like more.
 
 A box well right of zero is a covariate that clears the band in nearly
 every run; one straddling zero is borderline, and its verdict from any
