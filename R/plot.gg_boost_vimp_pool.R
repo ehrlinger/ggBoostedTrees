@@ -7,8 +7,8 @@
 #' @details
 #' The layout follows \code{\link{plot.gg_boost_vimp}}: one panel for the main
 #' effect and one for the interaction with time, sharing a variable axis, with
-#' covariates running top to bottom by the largest median they reach in either
-#' panel.
+#' covariates running top to bottom by the largest median they reach in any
+#' panel, ties broken by the most runs that cleared the band.
 #'
 #' Each run has its own band, so the runs are not drawn on the importance
 #' scale against one shaded band. Instead the x axis is the margin over the
@@ -20,8 +20,11 @@
 #' cleared the band; a row that cleared in no run is left unlabelled.
 #'
 #' With many covariates the rows crowd each other, and more so with a panel
-#' row per response component. `top_n` keeps the covariates ranked highest by
-#' that same ordering, and the caption says how many of how many are shown.
+#' row per response component. `top_n` caps the rows drawn, filling them in
+#' that same ordering, but never hides a covariate that cleared its band in
+#' any run of any panel: those are always drawn, even past `top_n`, because a
+#' borderline covariate has a wide spread and a low median and would otherwise
+#' rank below steady noise. The caption says how many of how many are shown.
 #' The x axis stays shared across panels, so a component whose covariates all
 #' sit at the noise band is not stretched to look like more.
 #'
@@ -37,8 +40,11 @@
 #' @param object A \code{\link{gg_boost_vimp_pool}} object.
 #' @param x A \code{\link{gg_boost_vimp_pool}} object.
 #' @param ... Passed to \code{\link[ggplot2]{geom_point}} for the run points.
-#' @param top_n The number of covariates to draw, those with the largest median
-#'   margin in either panel, or `NULL` for every one. Default 15.
+#' @param top_n The number of covariates to draw, or `NULL` for every one.
+#'   Default 15. Every covariate that cleared its band in some run is drawn;
+#'   the rest of the `top_n` rows go to those with the largest median margin
+#'   in any panel. More than `top_n` rows are drawn when more covariates than
+#'   that cleared.
 #'
 #' @return A `ggplot` object.
 #'
@@ -74,14 +80,21 @@ autoplot.gg_boost_vimp_pool <- function(object, ..., top_n = 15L) {
   }
   runs <- runs[cell_key(runs) %in% cell_key(object), , drop = FALSE]
 
-  # Most important at the top, as in the single-run figure.
-  by_variable <- tapply(object$q50, as.character(object$variable),
-                        max, na.rm = TRUE)
-  var_levels <- names(sort(by_variable))
-  # The same ranking picks the rows kept: the last levels are drawn at the top.
+  # Most important at the top, as in the single-run figure; a tie in the
+  # median goes to the covariate that cleared its band in more runs.
+  variable <- as.character(object$variable)
+  by_median <- tapply(object$q50, variable, max, na.rm = TRUE)
+  by_cleared <- tapply(object$n_detected, variable, max)[names(by_median)]
+  var_levels <- names(by_median)[order(by_median, by_cleared)]
+  # The same ranking fills the rows kept, the last levels drawn at the top, but
+  # a covariate that cleared in any run is never dropped: a borderline one has
+  # a low median and would otherwise rank below steady noise.
   n_variables <- length(var_levels)
   if (!is.null(top_n) && n_variables > top_n) {
-    var_levels <- utils::tail(var_levels, top_n)
+    cleared <- var_levels[by_cleared[var_levels] > 0]
+    rest <- setdiff(var_levels, cleared)
+    keep <- c(cleared, utils::tail(rest, max(0, top_n - length(cleared))))
+    var_levels <- var_levels[var_levels %in% keep]
     object <- object[as.character(object$variable) %in% var_levels, ,
                      drop = FALSE]
     runs <- runs[as.character(runs$variable) %in% var_levels, , drop = FALSE]
@@ -155,12 +168,13 @@ plot.gg_boost_vimp_pool <- function(x, ...) {
                                total = NULL) {
   lines <- c(
     paste0(n_runs, " runs, each judged against its own shadow band; ",
-           "k/N runs cleared it, unlabelled rows none"),
+           "k/N runs cleared it; no label, none did"),
     "Box 25th to 75th percentile, whiskers 15th to 85th"
   )
   if (!is.null(shown) && !is.null(total) && shown < total) {
-    lines <- c(lines, paste0("The ", shown, " of ", total,
-                             " covariates with the largest median margin"))
+    lines <- c(lines, paste0("The ", shown, " of ", total, " covariates: ",
+                             "every one that cleared in some run, then the ",
+                             "largest median margins"))
   }
   if (length(time_effect) > 0L && !anyNA(time_effect)) {
     lines <- c(lines, paste0("Median overall time effect: ",
