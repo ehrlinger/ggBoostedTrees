@@ -5,7 +5,7 @@
 \alias{plot.gg_boost_vimp_pool}
 \title{Plot a \code{\link{gg_boost_vimp_pool}} object}
 \usage{
-\method{autoplot}{gg_boost_vimp_pool}(object, ...)
+\method{autoplot}{gg_boost_vimp_pool}(object, ..., top_n = 15L)
 
 \method{plot}{gg_boost_vimp_pool}(x, ...)
 }
@@ -13,6 +13,12 @@
 \item{object}{A \code{\link{gg_boost_vimp_pool}} object.}
 
 \item{...}{Passed to \code{\link[ggplot2]{geom_point}} for the run points.}
+
+\item{top_n}{The number of covariates to draw, or \code{NULL} for every one.
+Default 15. Every covariate that cleared its band in some run is drawn;
+the rest of the \code{top_n} rows go to those with the largest median margin
+in any panel. More than \code{top_n} rows are drawn when more covariates than
+that cleared.}
 
 \item{x}{A \code{\link{gg_boost_vimp_pool}} object.}
 }
@@ -27,8 +33,8 @@ cleared the band.
 \details{
 The layout follows \code{\link{plot.gg_boost_vimp}}: one panel for the main
 effect and one for the interaction with time, sharing a variable axis, with
-covariates running top to bottom by the largest median they reach in either
-panel.
+covariates running top to bottom by the largest median they reach in any
+panel, ties broken by the most runs that cleared the band.
 
 Each run has its own band, so the runs are not drawn on the importance
 scale against one shaded band. Instead the x axis is the margin over the
@@ -37,7 +43,16 @@ then the line every run was judged against, and a run right of it cleared
 its band. The box spans the 25th to 75th percentile of the margin across
 runs, the whiskers the 15th to 85th, and each run is a small point. The
 label at the right of each row, such as \code{18/50}, counts the runs that
-cleared the band.
+cleared the band; a row that cleared in no run is left unlabelled.
+
+With many covariates the rows crowd each other, and more so with a panel
+row per response component. \code{top_n} caps the rows drawn, filling them in
+that same ordering, but never hides a covariate that cleared its band in
+any run of any panel: those are always drawn, even past \code{top_n}, because a
+borderline covariate has a wide spread and a low median and would otherwise
+rank below steady noise. The caption says how many of how many are shown.
+The x axis stays shared across panels, so a component whose covariates all
+sit at the noise band is not stretched to look like more.
 
 A box well right of zero is a covariate that clears the band in nearly
 every run; one straddling zero is borderline, and its verdict from any
