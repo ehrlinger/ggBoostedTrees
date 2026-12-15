@@ -268,10 +268,18 @@ autoplot(pooled)
 importance *minus that run’s band*. Zero is the line every run was
 judged against, and a point right of it cleared its band. The box spans
 the 25th to 75th percentile over runs, the whiskers the 15th to 85th,
-and the label counts the runs that cleared the band. `x1`’s main effect
-and `x2`’s interaction sit well right of zero in every run. `x2`’s main
-effect, the borderline one, cleared the band in 1 of 5: a single run
-could have drawn it either way.
+and the label counts the runs that cleared the band; a row that never
+cleared it has no label. `x1`’s main effect and `x2`’s interaction sit
+well right of zero in every run. `x2`’s main effect, the borderline one,
+cleared the band in 1 of 5: a single run could have drawn it either way.
+
+With many covariates,
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+aims for 15 rows by default (`top_n`), filling them with the covariates
+with the largest median margins. A covariate that cleared its band in
+some run is never left out, so when more than 15 cleared, every one of
+them is drawn and the figure has more than 15 rows. The caption says
+when rows were left out, and `top_n = NULL` draws them all.
 
 The share measures how stable a single-run verdict is; it is not a test,
 and the package draws no verdict from it. Reruns on one fit only vary
