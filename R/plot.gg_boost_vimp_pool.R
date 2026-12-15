@@ -17,7 +17,13 @@
 #' its band. The box spans the 25th to 75th percentile of the margin across
 #' runs, the whiskers the 15th to 85th, and each run is a small point. The
 #' label at the right of each row, such as `18/50`, counts the runs that
-#' cleared the band.
+#' cleared the band; a row that cleared in no run is left unlabelled.
+#'
+#' With many covariates the rows crowd each other, and more so with a panel
+#' row per response component. `top_n` keeps the covariates ranked highest by
+#' that same ordering, and the caption says how many of how many are shown.
+#' The x axis stays shared across panels, so a component whose covariates all
+#' sit at the noise band is not stretched to look like more.
 #'
 #' A box well right of zero is a covariate that clears the band in nearly
 #' every run; one straddling zero is borderline, and its verdict from any
@@ -31,6 +37,8 @@
 #' @param object A \code{\link{gg_boost_vimp_pool}} object.
 #' @param x A \code{\link{gg_boost_vimp_pool}} object.
 #' @param ... Passed to \code{\link[ggplot2]{geom_point}} for the run points.
+#' @param top_n The number of covariates to draw, those with the largest median
+#'   margin in either panel, or `NULL` for every one. Default 15.
 #'
 #' @return A `ggplot` object.
 #'
@@ -50,8 +58,14 @@
 #'
 #' @importFrom ggplot2 geom_boxplot scale_x_continuous expansion
 #' @export
-autoplot.gg_boost_vimp_pool <- function(object, ...) {
+autoplot.gg_boost_vimp_pool <- function(object, ..., top_n = 15L) {
   .boost_check_gg(object, "gg_boost_vimp_pool")
+  if (!is.null(top_n) && (!is.numeric(top_n) || length(top_n) != 1L ||
+                            is.na(top_n) || top_n < 1 ||
+                            top_n != round(top_n))) {
+    stop("`top_n` must be NULL or a single whole number of at least 1.",
+         call. = FALSE)
+  }
   runs <- attr(object, "runs")
   # A row subset of the frame keeps the whole runs attribute; draw only the
   # runs for the cells still in the frame.
@@ -64,13 +78,26 @@ autoplot.gg_boost_vimp_pool <- function(object, ...) {
   by_variable <- tapply(object$q50, as.character(object$variable),
                         max, na.rm = TRUE)
   var_levels <- names(sort(by_variable))
+  # The same ranking picks the rows kept: the last levels are drawn at the top.
+  n_variables <- length(var_levels)
+  if (!is.null(top_n) && n_variables > top_n) {
+    var_levels <- utils::tail(var_levels, top_n)
+    object <- object[as.character(object$variable) %in% var_levels, ,
+                     drop = FALSE]
+    runs <- runs[as.character(runs$variable) %in% var_levels, , drop = FALSE]
+  }
   object$variable <- factor(as.character(object$variable), levels = var_levels)
   runs$variable <- factor(as.character(runs$variable), levels = var_levels)
-  object$label <- paste0(object$n_detected, "/", object$n_runs)
+  # A row that cleared in no run is left unlabelled, so the labels that remain
+  # are the ones worth reading; the caption says so.
+  object$label <- ifelse(object$n_detected > 0,
+                         paste0(object$n_detected, "/", object$n_runs), "")
 
   metric <- attr(object, "metric") %||% "Importance"
   caption <- .vimp_pool_caption(attr(object, "n_runs") %||% max(object$n_runs),
-                                attr(object, "time.effect"))
+                                attr(object, "time.effect"),
+                                shown = length(var_levels),
+                                total = n_variables)
 
   point_args <- list(
     data = runs,
@@ -124,12 +151,17 @@ plot.gg_boost_vimp_pool <- function(x, ...) {
 
 # Caption lines: how many runs, what the box and label mean, and the median
 # overall time effect.
-.vimp_pool_caption <- function(n_runs, time_effect) {
+.vimp_pool_caption <- function(n_runs, time_effect, shown = NULL,
+                               total = NULL) {
   lines <- c(
     paste0(n_runs, " runs, each judged against its own shadow band; ",
-           "k/N runs cleared it"),
+           "k/N runs cleared it, unlabelled rows none"),
     "Box 25th to 75th percentile, whiskers 15th to 85th"
   )
+  if (!is.null(shown) && !is.null(total) && shown < total) {
+    lines <- c(lines, paste0("The ", shown, " of ", total,
+                             " covariates with the largest median margin"))
+  }
   if (length(time_effect) > 0L && !anyNA(time_effect)) {
     lines <- c(lines, paste0("Median overall time effect: ",
                              paste(format(signif(time_effect, 3)),

@@ -47,8 +47,52 @@ test_that("each row is labelled with the runs that cleared the band", {
   gg <- pooled_fixture()
   txt <- layer_of(ggplot2::autoplot(gg), "GeomText")
 
-  expect_setequal(txt$label, paste0(gg$n_detected, "/", gg$n_runs))
+  cleared <- gg$n_detected > 0
+  expect_setequal(txt$label[txt$label != ""],
+                  paste0(gg$n_detected[cleared], "/", gg$n_runs[cleared]))
   expect_true("3/3" %in% txt$label)
+})
+
+test_that("a row that cleared in no run is left unlabelled", {
+  gg <- pooled_fixture()
+  txt <- layer_of(ggplot2::autoplot(gg), "GeomText")
+
+  expect_true(any(gg$n_detected == 0))
+  expect_identical(sum(txt$label == ""), sum(gg$n_detected == 0))
+  expect_false(any(grepl("^0/", txt$label)))
+})
+
+test_that("top_n keeps the highest-ranked covariates and says so", {
+  gg <- pooled_fixture()
+  p <- ggplot2::autoplot(gg, top_n = 2)
+
+  # The two at the top of the full ordering, in the same order.
+  expect_identical(p$scales$get_scales("y")$limits, c("x2", "x1"))
+  box <- layer_of(p, "GeomBoxplot")
+  expect_identical(nrow(box), sum(gg$variable %in% c("x1", "x2")))
+  pts <- layer_of(p, "GeomPoint")
+  runs <- attr(gg, "runs")
+  expect_identical(nrow(pts), sum(runs$variable %in% c("x1", "x2")))
+  expect_match(p$labels$caption, "The 2 of 4 covariates")
+})
+
+test_that("top_n at or above the covariate count changes nothing", {
+  gg <- pooled_fixture()
+  p_all <- ggplot2::autoplot(gg, top_n = NULL)
+  p_big <- ggplot2::autoplot(gg, top_n = 4)
+
+  expect_identical(p_big$scales$get_scales("y")$limits,
+                   c("x4", "x3", "x2", "x1"))
+  expect_equal(ggplot2::ggplot_build(p_all)$data,
+               ggplot2::ggplot_build(p_big)$data)
+  expect_no_match(p_big$labels$caption, "covariates with the largest")
+})
+
+test_that("top_n is validated", {
+  gg <- pooled_fixture()
+  for (bad in list(0, -1, 1.5, NA, c(2, 3), "5")) {
+    expect_error(ggplot2::autoplot(gg, top_n = bad), "`top_n` must be")
+  }
 })
 
 test_that("zero is drawn as the reference every run was judged against", {
