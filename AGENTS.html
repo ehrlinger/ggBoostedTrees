@@ -66,6 +66,8 @@
 <li>Validate model-specific fields in extractors. Renderers consume the stable extracted object and must not reach back into a fitted model.</li>
 <li>Keep examples and tests synthetic. Do not add clinical data or identifiers.</li>
 <li>The <code>boostmtree</code> remote is pinned in <code>DESCRIPTION</code>; do not relax or remove that pin without verifying the supported object contract.</li>
+<li>
+<strong>A file this package copies into a study for the analyst to edit carries a stamp:</strong> the package, its version and the sha256 of the text copied, as <code>hvtiRtemplates</code>’ jobs do (<code>&lt;!-- hvtiRtemplates: &lt;template&gt; &lt;version&gt; sha256:&lt;hash&gt; --&gt;</code>). Keep every text the package has shipped, so an upgrade can find the base an analyst started from. Code called at render time needs no stamp: <code>renv.lock</code> and the run record keep the installed commit.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="git-and-versioning">Git and versioning<a class="anchor" aria-label="anchor" href="#git-and-versioning"></a></h2>

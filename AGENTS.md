@@ -37,6 +37,13 @@ older tagged site.
   identifiers.
 - The `boostmtree` remote is pinned in `DESCRIPTION`; do not relax or
   remove that pin without verifying the supported object contract.
+- **A file this package copies into a study for the analyst to edit
+  carries a stamp:** the package, its version and the sha256 of the text
+  copied, as `hvtiRtemplates`’ jobs do
+  (`<!-- hvtiRtemplates: <template> <version> sha256:<hash> -->`). Keep
+  every text the package has shipped, so an upgrade can find the base an
+  analyst started from. Code called at render time needs no stamp:
+  `renv.lock` and the run record keep the installed commit.
 
 ## Git and versioning
 
