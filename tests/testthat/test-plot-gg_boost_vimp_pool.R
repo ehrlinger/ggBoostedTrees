@@ -246,3 +246,16 @@ test_that("no caption line is long enough to run off a 6.5 in figure", {
   expect_gte(length(lines), 5L)
   expect_true(all(nchar(lines) < 60L))
 })
+
+test_that("the time-effect line wraps when there are many responses", {
+  # One median time effect per response, joined on one line: four or more
+  # responses (an ordinal outcome with five grades) ran past 60 characters.
+  # Three cannot: format() pads them to at most nine characters each.
+  gg <- wide_pool_fixture()
+  attr(gg, "time.effect") <- c(-0.000123, -0.0106, -0.0268, 0.00139)
+  p <- ggplot2::autoplot(gg)
+  lines <- strsplit(p$labels$caption, "\n")[[1]]
+  expect_true(all(nchar(lines) < 60L))
+  te <- lines[seq(grep("^Median overall time effect", lines), length(lines))]
+  expect_match(paste(te, collapse = " "), "-0.000123.*-0.010600.*-0.026800.*0.001390")
+})

@@ -184,5 +184,7 @@ plot.gg_boost_vimp_pool <- function(x, ...) {
                              paste(format(signif(time_effect, 3)),
                                    collapse = ", ")))
   }
-  paste(lines, collapse = "\n")
+  # The time-effect line has one value per response, so four or more ran
+  # past 60 characters; wrapping every line keeps the promise for all of them.
+  paste(unlist(lapply(lines, strwrap, width = 60L)), collapse = "\n")
 }
