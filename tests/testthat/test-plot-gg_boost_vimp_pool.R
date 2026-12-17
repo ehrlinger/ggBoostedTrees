@@ -257,5 +257,6 @@ test_that("the time-effect line wraps when there are many responses", {
   lines <- strsplit(p$labels$caption, "\n")[[1]]
   expect_true(all(nchar(lines) < 60L))
   te <- lines[seq(grep("^Median overall time effect", lines), length(lines))]
-  expect_match(paste(te, collapse = " "), "-0.000123.*-0.010600.*-0.026800.*0.001390")
+  expect_match(paste(te, collapse = " "),
+               "-0.000123.*-0.010600.*-0.026800.*0.001390")
 })
