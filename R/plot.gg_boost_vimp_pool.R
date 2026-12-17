@@ -163,18 +163,21 @@ plot.gg_boost_vimp_pool <- function(x, ...) {
 }
 
 # Caption lines: how many runs, what the box and label mean, and the median
-# overall time effect.
+# overall time effect. Each line stays short (under 60 characters): ggplot
+# aligns a caption to the panels' right edge and does not wrap it, so a long
+# line ran off the left of the figure at the templates' 6.5 in width.
 .vimp_pool_caption <- function(n_runs, time_effect, shown = NULL,
                                total = NULL) {
   lines <- c(
-    paste0(n_runs, " runs, each judged against its own shadow band; ",
-           "k/N runs cleared it; no label, none did"),
+    paste0(n_runs, " runs, each judged against its own shadow band"),
+    "k/N: the runs in which it cleared; no label, none did",
     "Box 25th to 75th percentile, whiskers 15th to 85th"
   )
   if (!is.null(shown) && !is.null(total) && shown < total) {
-    lines <- c(lines, paste0("The ", shown, " of ", total, " covariates: ",
-                             "every one that cleared in some run, then the ",
-                             "largest median margins"))
+    lines <- c(lines,
+               paste0("The ", shown, " of ", total,
+                      " covariates: every one that cleared"),
+               "in some run, then the largest median margins")
   }
   if (length(time_effect) > 0L && !anyNA(time_effect)) {
     lines <- c(lines, paste0("Median overall time effect: ",

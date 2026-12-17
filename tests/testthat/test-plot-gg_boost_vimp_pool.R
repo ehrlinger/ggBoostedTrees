@@ -237,3 +237,12 @@ test_that("top_n applies after a row subset of the frame", {
   expect_identical(nrow(pts), 3L * 10L)
   expect_match(p$labels$caption, "The 3 of 20 covariates")
 })
+
+test_that("no caption line is long enough to run off a 6.5 in figure", {
+  # ggplot neither wraps a caption nor keeps it inside the plot: a line wider
+  # than the panels ran off the left edge in the templates' figure.
+  p <- ggplot2::autoplot(wide_pool_fixture(), top_n = 4L)
+  lines <- strsplit(p$labels$caption, "\n")[[1]]
+  expect_gte(length(lines), 5L)
+  expect_true(all(nchar(lines) < 60L))
+})
